@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saku Medis PMI Taiwan VIP</title>
+  <style>
+    *{box-sizing:border-box;font-family:-apple-system,sans-serif}
+    body{margin:0;background:#f0f4f8;color:#1e293b;padding-bottom:40px}
+    header{background:#0284c7;color:#fff;padding:18px 16px;text-align:center;border-radius:0 0 20px 20px}
+    header h1{margin:0;font-size:20px}
+    header p{margin:4px 0 0;font-size:13px;opacity:.9}
+    .vip-bar{background:#fef3c7;color:#92400e;padding:10px 14px;margin:12px auto 0;max-width:500px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+    .vip-bar.ok{background:#dcfce7;color:#166534}
+    .vip-btn{background:#d97706;color:#fff;border:0;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px}
+    .wrap{padding:14px 16px;max-width:500px;margin:auto}
+    input{width:100%;padding:12px;border-radius:12px;border:1px solid #cbd5e1;font-size:15px;margin-bottom:10px}
+    .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+    .cbtn{background:#fff;border:1px solid #cbd5e1;padding:7px 13px;border-radius:20px;font-size:13px;white-space:nowrap;font-weight:600;color:#475569}
+    .cbtn.act{background:#0284c7;color:#fff;border-color:#0284c7}
+    .card{background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;border-left:5px solid #0284c7;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+    .card.Darurat{border-left-color:#ef4444}
+    .card.Taiyu{border-left-color:#8b5cf6}
+    .tag{font-size:11px;font-weight:700;color:#0284c7;text-transform:uppercase}
+    .Darurat .tag{color:#ef4444}.Taiyu .tag{color:#8b5cf6}
+    .indo{font-size:16px;font-weight:700;margin:4px 0 6px}
+    .zh{font-size:23px;font-weight:800;margin:0 0 3px}
+    .py{font-size:13px;color:#64748b;font-style:italic;margin:0 0 10px}
+    .blur{filter:blur(5px);user-select:none}
+    .sbtn{background:#e0f2fe;color:#0369a1;border:0;padding:10px;border-radius:10px;font-weight:700;width:100%}
+    .lbtn{background:#fef3c7;color:#b45309;border:1px dashed #f59e0b;padding:10px;border-radius:10px;font-weight:700;width:100%}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);justify-content:center;align-items:center;padding:20px;z-index:99}
+    .mbox{background:#fff;padding:22px;border-radius:16px;max-width:360px;width:100%;text-align:center}
+    .mbox h2{margin:0 0 8px;font-size:18px}
+    .mbox p{font-size:13px;color:#475569;margin:0 0 14px}
+    .mbox input{text-align:center;font-weight:700;text-transform:uppercase;border:2px solid #cbd5e1}
+    .ubtn{background:#0284c7;color:#fff;border:0;padding:11px;width:100%;border-radius:10px;font-weight:700;margin-bottom:8px}
+    .wbtn{background:#16a34a;color:#fff;padding:11px;width:100%;border-radius:10px;font-weight:700;text-decoration:none;display:block;margin-bottom:8px;font-size:14px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🏥 Saku Medis PMI Taiwan</h1>
+  <p>Kamus Suara RS & Bahasa Taiyu Perawat Lansia</p>
+</header>
+<div class="wrap">
+  <div id="vbar" class="vip-bar">
+    <span>🔒 Gratis (8/32 Kalimat)</span>
+    <button class="vip-btn" onclick="openM()">Buka VIP</button>
+  </div><br>
+  <input id="q" placeholder="Cari keluhan (dahak, pipis, Taiyu)..." onkeyup="render()">
+  <div class="cats">
+    <button class="cbtn act" onclick="setC('Semua',this)">Semua (32)</button>
+    <button class="cbtn" onclick="setC('Darurat',this)">🚨 Darurat</button>
+    <button class="cbtn" onclick="setC('RS',this)">🩺 Perawatan RS</button>
+    <button class="cbtn" onclick="setC('Harian',this)">💊 Harian</button>
+    <button class="cbtn" onclick="setC('Taiyu',this)">👵 Taiyu</button>
+  </div>
+  <div id="list"></div>
+</div>
+<div id="mod" class="modal">
+  <div class="mbox">
+    <h2>🔒 Buka Akses VIP</h2>
+    <p>Buka semua <b>32 kalimat lengkap RS & Taiyu</b> sekali bayar seumur hidup (NT$ 50 / Rp 25.000).</p>
+    <input id="code" placeholder="Masukkan Kode VIP...">
+    <button class="ubtn" onclick="cek()">Buka Kunci</button>
+    <a id="wa" href="#" target="_blank" class="wbtn">💬 Beli Kode via WhatsApp</a>
+    <button style="background:none;border:0;color:#64748b;font-size:13px" onclick="closeM()">Tutup</button>
+  </div>
+</div>
+<script>
+const WA = "886916049220"; // GANTI NOMOR WA LU DI SINI
+const KODE = "PMIVIP2026"; // KODE VIP LU
+
+document.getElementById("wa").href = "https://wa.me/"+ WA + "?text=" + encodeURIComponent("Halo Kak, saya mau beli Kode VIP Saku Medis PMI Taiwan.");
+let cat = "Semua", vip = localStorage.getItem("pmivip") === "1";
+
+const db = [
+  [1,"Darurat","Suster, pasien sesak napas!","護理師，病人呼吸困難！","Hùlǐshī, bìngrén hūxī kùnnán!"],
+  [1,"Darurat","Pasien demam tinggi","病人發高燒了","Bìngrén fā gāoshāo le"],
+  [1,"Darurat","Selang makan / infusnya lepas","鼻胃管 / 點滴脫落了","Bíwèiguǎn / diǎndī tuōluò le"],
+  [1,"RS","Tolong bantu sedot dahak (suction)","請幫忙抽痰","Qǐng bāngmáng chōu tán"],
+  [1,"RS","Infusnya sudah habis","點滴已經滴完了","Diǎndī yǐjīng dī wán le"],
+  [1,"Harian","Pasien sudah 3 hari tidak BAB","病人已經三天沒有大便了","Bìngrén yǐjīng sān tiān méiyǒu dàbiàn le"],
+  [1,"Taiyu","[Taiyu] Akong/Ama, mau pipis atau BAB?","阿公/阿嬤，欲放尿抑是放屎？","Ā-kong/Ā-má, beh pàng-jiō a̍h-sī pàng-sái?"],
+  [1,"Taiyu","[Taiyu] Pelan-pelan, hati-hati jatuh","慢慢仔來，較細膩","Bān-bān-á lâi, khah sè-jī"],
+  [0,"Darurat","Pasien tersedak makanan / air!","病人噎到了！","Bìngrén yē dào le!"],
+  [0,"Darurat","Pasien pingsan tidak sadarkan diri","病人昏倒沒有意識了","Bìngrén hūndǎo méiyǒu yìshí le"],
+  [0,"Darurat","Pasien muntah-muntah terus","病人一直嘔吐","Bìngrén yīzhí ǒutù"],
+  [0,"Darurat","Pasien kejang-kejang!","病人抽搐了！","Bìngrén chōuchù le!"],
+  [0,"Darurat","Ada darah di selang kencing","尿管裡面有血","Niàoguǎn lǐmiàn yǒu xuè"],
+  [0,"Darurat","Tekanan darah pasien turun drastis","病人血壓降得很低","Bìngrén xuèyā jiàng de hěn dī"],
+  [0,"RS","Tolong bantu ganti popok / seprei","請幫忙換尿布 / 床單","Qǐng bāngmáng huàn niàobù / chuángdān"],
+  [0,"RS","Oksigen di tabung sudah mau habis","氧氣筒快沒有氧氣了","Yǎngqìtǒng kuài méiyǒu yǎngqì le"],
+  [0,"RS","Pasien sakit di bagian dada / perut","病人胸口 / 肚子很痛","Bìngrén xiōngkǒu / dùzi hěn tòng"],
+  [0,"RS","Kapan dokter akan periksa ke sini?","醫生什麼時候會來巡房？","Yīshēng shénme shíhòu huì lái xúnfáng?"],
+  [0,"RS","Apakah pasien boleh minum air sekarang?","病人現在可以喝水嗎？","Bìngrén xiànzài kěyǐ hē shuǐ ma?"],
+  [0,"RS","Harus puasa sebelum cek darah / operasi?","抽血或開刀前需要禁食嗎？","Chōuxuè huò kāidāo qián xūyào jìnshí ma?"],
+  [0,"RS","Tolong buatkan surat izin pulang RS","請幫忙開出院證明 / 診斷書","Qǐng bāngmáng kāi chūyuàn zhèngmíng / zhěnduànshū"],
+  [0,"RS","Selang kencing mampet, air tidak keluar","尿管塞住了，尿不出來","Niàoguǎn sāizhù le, niào bù chūlái"],
+  [0,"Harian","Obat diminum sebelum atau sesudah makan?","這個藥是飯前吃還是飯後吃？","Zhège yào shì fàn qián chī háishì fàn hòu chī?"],
+  [0,"Harian","Pasien tidak mau makan sama sekali","病人今天完全不肯吃飯","Bìngrén jīntiān wánquán bù kěn chīfàn"],
+  [0,"Harian","Pasien susah tidur dan gelisah semalaman","病人整晚睡不著，很躁動","Bìngrén zhěng wǎn shuì bù zháo, hěn zàodòng"],
+  [0,"Harian","Kulit punggung pasien merah / luka tekan","病人背後皮膚紅紅的，好像褥瘡","Bìngrén bèihòu pífū hónghóng de, hǎoxiàng rùchuāng"],
+  [0,"Harian","Tolong resepkan obat pencahar / tidur","請幫忙開軟便藥 / 安眠藥","Qǐng bāngmáng kāi ruǎnbiànyào / ānmiányào"],
+  [0,"Taiyu","[Taiyu] Sakit di sebelah mana?","佗位 teh 痛？","Tó-uī teh thiànn?"],
+  [0,"Taiyu","[Taiyu] Jangan cabut selangnya, nanti sakit","毋通共管仔拔起來，會痛喔","M̄-thang kā kóng-á pueh khí-lâi, ē thiànn ooh"],
+  [0,"Taiyu","[Taiyu] Buka mulutnya, minum obat dulu","喙開開，先食藥仔","Tshuì khui-khui, sing tsia̍h io̍h-á"],
+  [0,"Taiyu","[Taiyu] Saya bantu balik badan biar tidak pegal","我共你翻身，才袂艱苦","Guá kā lí huan-sin, tsiah bē kan-khóo"],
+  [0,"Taiyu","[Taiyu] Sebentar lagi anak Anda datang","等一下恁囝就來看你矣","Tán-tsi̍t-ē lín kiánn tō lâi khuànn lí ah"]
+];
+
+function setC(c,b){cat=c;document.querySelectorAll('.cbtn').forEach(x=>x.classList.remove('act'));b.classList.add('act');render();}
+function openM(){document.getElementById('mod').style.display='flex';}
+function closeM(){document.getElementById('mod').style.display='none';}
+function cek(){
+  if(document.getElementById('code').value.trim().toUpperCase()===KODE){
+    vip=true;localStorage.setItem("pmivip","1");closeM();upd();render();alert("Akses VIP Terbuka Selamanya!");
+  }else alert("Kode salah! Hubungi admin di WhatsApp.");
+}
+function upd(){
+  if(vip){const b=document.getElementById('vbar');b.classList.add('ok');b.innerHTML="👑 Anggota VIP Aktif (Semua 32 Kalimat Terbuka!)";}
+}
+function say(t){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=0.88;window.speechSynthesis.speak(u);}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase(), box=document.getElementById('list');
+  box.innerHTML="";
+  db.filter(x=>(cat==="Semua"||x[1]===cat)&&(x[2].toLowerCase().includes(q)||x[4].toLowerCase().includes(q))).forEach(x=>{
+    const ok=x[0]===1||vip;
+    box.innerHTML+=`<div class="card ${x[1]}"><span class="tag">${x[1]} ${x[0]?'• GRATIS':'• VIP'}</span><p class="indo">${x[2]}</p><p class="zh ${ok?'':'blur'}">${x[3]}</p><p class="py ${ok?'':'blur'}">${x[4]}</p>${ok?`<button class="sbtn" onclick="say('${x[3]}')">🔊 Putar Suara Mandarin</button>`:`<button class="lbtn" onclick="openM()">🔒 Buka Kalimat VIP Ini</button>`}</div>`;
+  });
+}
+upd();render();
+</script>
+</body>
+</html>
+
